@@ -17,19 +17,18 @@ const template = () => read('security-kb', 'stacks', 'dotnet', 'templates', 'git
 const release = (channel, type, phase, eol, sdk) => ({ 'channel-version': channel, 'release-type': type, 'support-phase': phase, 'eol-date': eol, 'latest-sdk': sdk })
 const feedOf = (...releases) => ({ 'releases-index': releases })
 const currentFeed = () => feedOf(
-  release('11.0', 'sts', 'go-live', null, '11.0.100-rc.3'),
-  release('10.0', 'lts', 'active', '2028-11-14', '10.0.403'),
-  release('9.0', 'sts', 'maintenance', '2026-11-10', '9.0.320'),
-  release('8.0', 'lts', 'maintenance', '2026-11-10', '8.0.427'),
+  release('11.0', 'sts', 'active', '2028-11-14', '11.0.100'),
+  release('10.0', 'lts', 'active', '2028-11-14', '10.0.404'),
+  release('9.0', 'sts', 'eol', '2026-11-10', '9.0.321'),
+  release('8.0', 'lts', 'eol', '2026-11-10', '8.0.428'),
   release('7.0', 'sts', 'eol', '2024-05-14', '7.0.410')
 )
 const actionsOf = (items) => items.filter((i) => i.level === 'action').map((i) => `${i.subject}: ${i.text}`).join(' | ')
 
 test('the documented support line is read as versions, types and end dates', () => {
   assert.deepStrictEqual(cu.parseSupported(cadence()), [
-    { channel: '10.0', type: 'LTS', month: 11, year: 2028 },
-    { channel: '9.0', type: 'STS', month: 11, year: 2026 },
-    { channel: '8.0', type: 'LTS', month: 11, year: 2026 }
+    { channel: '11.0', type: 'STS', month: 11, year: 2028 },
+    { channel: '10.0', type: 'LTS', month: 11, year: 2028 }
   ])
   assert.deepStrictEqual(cu.parseSupported('no such line'), [])
 })
@@ -43,12 +42,12 @@ test('every kind of .NET drift is reported', () => {
   const check = (feed, text = cadence(), templateText = template()) => actionsOf(cu.checkDotnet({ feed, cadenceText: text, templateText }))
   const without = (channel) => feedOf(...currentFeed()['releases-index'].filter((r) => r['channel-version'] !== channel))
   const changed = (channel, patch) => feedOf(...currentFeed()['releases-index'].map((r) => (r['channel-version'] === channel ? { ...r, ...patch } : r)))
-  assert.match(check(without('9.0')), /\.NET 9\.0: documented as supported but absent/)
-  assert.match(check(changed('9.0', { 'support-phase': 'eol' })), /\.NET 9\.0: documented as supported, but Microsoft lists it as eol/)
-  assert.match(check(changed('8.0', { 'eol-date': '2026-12-08' })), /\.NET 8\.0: documented end of support is November 2026, the feed says 2026-12-08/)
+  assert.match(check(without('11.0')), /\.NET 11\.0: documented as supported but absent/)
+  assert.match(check(changed('11.0', { 'support-phase': 'eol' })), /\.NET 11\.0: documented as supported, but Microsoft lists it as eol/)
+  assert.match(check(changed('10.0', { 'eol-date': '2028-12-12' })), /\.NET 10\.0: documented end of support is November 2028, the feed says 2028-12-12/)
   assert.match(check(changed('10.0', { 'release-type': 'sts' })), /\.NET 10\.0: documented as LTS, the feed says STS/)
-  assert.match(check(changed('11.0', { 'support-phase': 'active', 'eol-date': '2029-11-14' })), /\.NET 11\.0: supported by Microsoft .* missing from patching-cadence\.md/)
-  assert.match(check(changed('10.0', { 'latest-sdk': '10.0.404' })), /pinned image was tested with SDK 10\.0\.403; Microsoft lists 10\.0\.404/)
+  assert.match(check(changed('9.0', { 'support-phase': 'maintenance' })), /\.NET 9\.0: supported by Microsoft .* missing from patching-cadence\.md/)
+  assert.match(check(changed('10.0', { 'latest-sdk': '10.0.405' })), /pinned image was tested with SDK 10\.0\.404; Microsoft lists 10\.0\.405/)
   assert.match(check(changed('10.0', { 'support-phase': 'eol' })), /SDK channel 10\.0, which Microsoft lists as eol/)
   assert.match(check(currentFeed(), 'nothing here'), /no "Listed as supported" line/)
   assert.match(check(currentFeed(), cadence(), 'image: x'), /could not be read from the template/)

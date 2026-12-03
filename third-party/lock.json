@@ -27,7 +27,7 @@
     {
       "id": "agamm-owasp",
       "repo": "https://github.com/agamm/claude-code-owasp",
-      "sha": "8ac7965caa212b4a850aff8d3df0081ab3fa9eed",
+      "sha": "1ae29cb22518560e3625d77f2ae64f61647d9201",
       "license": "MIT",
       "review": "full",
       "include": [
@@ -36,9 +36,9 @@
           "to": "skills/owasp-security"
         }
       ],
-      "reviewedSha": "8ac7965caa212b4a850aff8d3df0081ab3fa9eed",
-      "reviewedAt": "2026-10-26",
-      "reviewScope": "All 5 files read in full on 2026-10-30, plus pattern scans (no hidden Unicode, injection phrases, or executables).",
+      "reviewedSha": "1ae29cb22518560e3625d77f2ae64f61647d9201",
+      "reviewedAt": "2026-12-03",
+      "reviewScope": "All 5 files read in full on 2026-10-30 at 8ac7965c, plus pattern scans (no hidden Unicode, injection phrases, or executables). On 2026-12-03 the whole diff to 1ae29cb2 (4 reference files, accuracy fixes) was read.",
       "reviewNotes": [
         "No executable files."
       ]
